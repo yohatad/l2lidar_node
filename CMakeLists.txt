@@ -94,7 +94,18 @@ target_include_directories(l2lidar_node PUBLIC
 # ============================
 # Install
 # ============================
-install(TARGETS l2lidar_node
+# ---- standalone per-unit calibration dumper (local diagnostic) ----
+add_executable(dump_l2_calibration
+  src/dump_l2_calibration.cpp
+  L2lidarClass/src/L2lidar.cpp
+  ${HEADERS}
+)
+target_link_libraries(dump_l2_calibration
+  Qt6::Core
+  Qt6::Network
+)
+
+install(TARGETS l2lidar_node dump_l2_calibration
   DESTINATION lib/${PROJECT_NAME}
 )
 
