@@ -1,3 +1,6 @@
 /.qtcreator
 /build
 /guides
+# vendor prebuilt binaries / Qt libs / release tarballs — not tracked in this fork
+/bin
+/executables
