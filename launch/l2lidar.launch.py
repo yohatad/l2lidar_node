@@ -43,6 +43,7 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
+from ament_index_python.packages import get_package_share_directory
 import os
 
 def generate_launch_description():
@@ -54,8 +55,8 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'params_file',
             default_value=os.path.join(
-                os.getenv('AMENT_PREFIX_PATH').split(':')[0],
-                'share/l2lidar_node/config/l2lidar_node.yaml'
+                get_package_share_directory('l2lidar_node'),
+                'config/l2lidar_node.yaml'
             ),
             description='Path to L2 LiDAR parameter file'
         ),

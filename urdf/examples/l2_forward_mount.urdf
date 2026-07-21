@@ -92,4 +92,17 @@
     <origin xyz="0.05 0 0.05" rpy="3.14159 -1.5708 0"/>
   </joint>
 
+
+  <!-- Cloud frame published by l2lidar_node. The node stamps clouds with
+       cloud_frame="l2lidar_frame" and publish_tf=false, so per that config's
+       design the URDF owns this TF edge. Identity transform: the mesh origin
+       (l2lidar_link) already IS the cloud frame origin (see top_to_l2 above),
+       so l2lidar_frame is coincident with l2lidar_link. Without this link RViz
+       cannot transform /points into base_link and drops every cloud. -->
+  <link name="l2lidar_frame"/>
+  <joint name="l2link_to_cloudframe" type="fixed">
+    <parent link="l2lidar_link"/>
+    <child  link="l2lidar_frame"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
 </robot>
