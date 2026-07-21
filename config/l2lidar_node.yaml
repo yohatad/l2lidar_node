@@ -23,6 +23,11 @@ l2lidar_node:
     timeScaleDenom: 1
 
     # sync rate host -> L2 (milliseconds)
+    # MEASURED: each host->L2 sync halts IMU delivery for ~half the sync period
+    # (the l2-imu duty cycle), so gap size scales WITH this value:
+    #   30  -> ~17ms gaps (< an 88ms scan; every scan keeps IMU coverage)
+    #   500 -> ~250ms gaps that punch through individual /points clouds -- BAD.
+    # Keep this SMALL; going lower (10-15) shrinks the gaps further.
     l2_sync_rate_ms: 30
 
     # ---------------- Latency ----------------
