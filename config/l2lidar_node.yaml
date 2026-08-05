@@ -37,11 +37,14 @@ l2lidar_node:
     # LOCAL: cloud_frame pinned to "l2lidar_frame" (not the derived default)
     # so the recovered sensor TF tree, the lidar<->camera calibration, and
     # downstream consumers (FAST-LIO, pepper_slam) keep working unchanged.
-    # publish_tf:false -> an external static_transform_publisher / URDF owns
-    # the TF, as in the pre-migration setup.
+    # publish_tf:true -> the driver owns cloud_frame -> imu_frame. With
+    # cloud_frame "l2lidar_frame" the derivation (strip "_link", append "_imu")
+    # yields "l2lidar_frame_imu", which is the name the rig uses and the name
+    # already stamped on /imu/data. pepper_slam's sensor_tf.yaml tags that edge
+    # owner:driver so it is NOT republished under scope:=mount.
     l2_name: "l2lidar"
     cloud_frame: "l2lidar_frame"
-    publish_tf: false
+    publish_tf: true
 
     # ---------------- Point Cloud processing --------------
     frame3d: true
