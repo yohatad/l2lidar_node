@@ -531,7 +531,9 @@ void L2LidarNode::onImuReceived()
     msg.orientation.x = imu_packet.data.quaternion[1];
     msg.orientation.y = imu_packet.data.quaternion[2];
     msg.orientation.z = imu_packet.data.quaternion[3];
-    msg.orientation_covariance[0] = -1; // flag as not valid
+    // Orientation published as valid; the REP-145 "-1 = no estimate" flag was
+    // removed here because roll/pitch/yaw_covar below already express its
+    // uncertainty (tune those rather than reinstating the flag).
 
     // gyro
     msg.angular_velocity.x = imu_packet.data.angular_velocity[0];
@@ -539,9 +541,17 @@ void L2LidarNode::onImuReceived()
     msg.angular_velocity.z = imu_packet.data.angular_velocity[2];
 
     // gyro covariance
-    msg.angular_velocity_covariance[0] = accel_x_covar_;
-    msg.angular_velocity_covariance[4] = accel_y_covar_;
-    msg.angular_velocity_covariance[8] = accel_z_covar_;
+    // FIXED: these two blocks had the gyro and accel covariances swapped --
+    // angular_velocity_covariance was filled from accel_*_covar_ and
+    // linear_acceleration_covariance from gyro_*_covar_. Since the params
+    // differ by ~400x (accel 0.01 vs gyro 2.5e-5), every consumer reading
+    // these was told the gyro was ~400x noisier than configured and the accel
+    // ~400x quieter. FAST-LIO/Point-LIO are unaffected (they use their own
+    // acc_cov/gyr_cov params and ignore the message covariances), but
+    // robot_localization and anything else trusting the message was misled.
+    msg.angular_velocity_covariance[0] = gyro_x_covar_;
+    msg.angular_velocity_covariance[4] = gyro_y_covar_;
+    msg.angular_velocity_covariance[8] = gyro_z_covar_;
 
     // accel
     msg.linear_acceleration.x = imu_packet.data.linear_acceleration[0];
@@ -549,9 +559,9 @@ void L2LidarNode::onImuReceived()
     msg.linear_acceleration.z = imu_packet.data.linear_acceleration[2];
 
     // accel covariance
-    msg.linear_acceleration_covariance[0] = gyro_x_covar_;
-    msg.linear_acceleration_covariance[4] = gyro_y_covar_;
-    msg.linear_acceleration_covariance[8] = gyro_z_covar_;
+    msg.linear_acceleration_covariance[0] = accel_x_covar_;
+    msg.linear_acceleration_covariance[4] = accel_y_covar_;
+    msg.linear_acceleration_covariance[8] = accel_z_covar_;
 
     // roll, pitch, yaw covariance
     msg.orientation_covariance[0] = roll_covar_;

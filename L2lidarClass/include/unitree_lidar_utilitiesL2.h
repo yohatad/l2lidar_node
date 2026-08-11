@@ -296,7 +296,9 @@ inline void parseFromPacketToPointCloud(
         // push back this point to cloud
         point3d.intensity = intensities[j];
         point3d.time = time_relative;  // this was changed to double
-        point3d.range = (float)ranges[j]/(float)1000.0; // convert  mm to meters
+        // LOCAL DIVERGENCE FROM UPSTREAM (raw count was a deliberate diagnostic
+        // there, not a bug): publish calibrated metres, not counts/1000 ~0.5 m high.
+        point3d.range = range_float;
         cloud.points.push_back(point3d);
     }
 }
@@ -398,7 +400,9 @@ inline void parseFromPacketPointCloud2D(
 
         // push back this point to cloud
         point3d.intensity = intensities[j];
-        point3d.range = (float)ranges[j]/(float)1000.0; // convert mm to meters
+        // Same local divergence as the 3D parser above; kept in sync so 2D and
+        // 3D frames report range identically.
+        point3d.range = range_float;
         point3d.time = time_relative;
         cloud.points.push_back(point3d);
     }

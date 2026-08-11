@@ -52,11 +52,41 @@ l2lidar_node:
     imuRollPitchOnly: true
 
     # ---------------- Calibration Override ----------------
-    # NOTE: calRangeBias below is Mark's per-unit tuned value; range_bias is
-    # PER-UNIT, so a proper calibration for THIS L2 is still pending.
-    # calRangeScale is a design constant (shared across units).
+    # RESOLVED 2026-08-11 -- this unit is now characterised; no longer pending.
+    #
+    # dump_l2_calibration on THIS unit (FW 2.8.11.1, workmode=0 = 3D std FOV,
+    # which is the active set given frame3d: true) reports:
+    #     range_bias = -344.0625    range_scale = 0.000984
+    # Note range_scale is NOT a design constant as previously assumed here: the
+    # same dump gives 0.000984 for 3D and 0.001000 for 2D, and the 0.000978 we
+    # were using is Mark's unit's value, not ours.
+    #
+    # calRangeScale: updated 0.000978 -> 0.000984, this unit's own figure. A
+    # 0.6 % correction (6 cm at 10 m). Plane-fitting cannot determine scale --
+    # a scale error is a pure radial gain and does not bend a flat surface --
+    # so the value read from the device is the best estimate available.
+    #
+    # calRangeBias: KEPT at -525. Measured by sweeping bias against plane RMS
+    # on a stationary window of bag/slam_august_8_bag (utils/range_bias_sweep.py,
+    # 4 wall/ceiling planes at 1.7-4.8 m, 182018 points), evaluated at the new
+    # scale:
+    #     optimum      -550   RMS  9.91 mm
+    #     ours   (-525)       RMS  9.95 mm   inside the 5 % band (-630..-470)
+    #     factory(-344.06)    RMS 12.74 mm   OUTSIDE the band
+    # So EnableCalRangeOVR:false would be a measurable DOWNGRADE on this unit,
+    # despite what dump_l2_calibration suggests. -550 buys 0.04 mm over -525,
+    # which is noise; not worth changing.
+    #
+    # Corroborates MarkGol (Discord 2026-04-20): his unit needed -525 against a
+    # -365.625 factory, ours needs ~-550 against -344.06. Two units, two
+    # methods (his visual barrel/pincushion, ours plane RMS), both ~180-200
+    # counts more negative than factory. The factory range_bias appears
+    # systematically wrong on these units.
+    #
+    # Also confirmed by the dump: RangeMin = 0.000 m, which is why the apparent
+    # near cut sits at raw = |calRangeBias| -- see LOG.md section 14.3.
     EnableCalRangeOVR: true
-    calRangeScale: 0.000978
+    calRangeScale: 0.000984
     calRangeBias: -525.0
 
     #----------------- Watch dog timer -----
