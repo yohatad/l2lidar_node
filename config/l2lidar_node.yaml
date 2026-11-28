@@ -40,8 +40,9 @@ l2lidar_node:
     # publish_tf:true -> the driver owns cloud_frame -> imu_frame. With
     # cloud_frame "l2lidar_frame" the derivation (strip "_link", append "_imu")
     # yields "l2lidar_frame_imu", which is the name the rig uses and the name
-    # already stamped on /imu/data. pepper_slam's sensor_tf.yaml tags that edge
-    # owner:driver so it is NOT republished under scope:=mount.
+    # already stamped on /imu/data. pepper_slam's rig URDF republishes that
+    # edge on purpose (bag replay runs no driver); both carry the same
+    # Unitree spec value, so the duplicate is harmless.
     l2_name: "l2lidar"
     cloud_frame: "l2lidar_frame"
     publish_tf: true
